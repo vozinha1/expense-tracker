@@ -1,0 +1,169 @@
+<!--start: November 26, 2026-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="expenseTracker.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    
+    <div class="root"></div>
+
+    <script src="https://unpkg.com/supersimpledev/react.js"></script>
+    <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
+    <script src="https://unpkg.com/supersimpledev/babel.js"></script>
+
+    <script type = "text/babel">
+
+    let rootHTML = document.querySelector(".root");
+
+    let root = ReactDOM.createRoot(rootHTML);
+
+
+    function App () {
+
+    const [expenses, setExpenses] = React.useState(JSON.parse(localStorage.getItem("info")));
+
+    React.useEffect(() => {
+        localStorage.setItem("info", JSON.stringify(expenses));
+
+        return console.log(JSON.parse(localStorage.getItem("info")));
+    }, [expenses]);
+
+    const [name, setName] = React.useState("");
+    const [price, setPrice] = React.useState("");
+    const [quantity, setQuantity] = React.useState("");
+    const [category, setCategory] = React.useState("");
+    const [filter, setFilter] = React.useState("all");
+    
+    const [modal, setModal] = React.useState({show: false, toEdit: {}});
+
+    let filteredExpenses = expenses.filter(expense => {
+        if (filter === "all") {
+            return true;
+        }
+        else if (expense.category === filter) {
+            return true;
+        }
+    }) || [];
+
+    let totalCost = 0;
+    let totalAmt = 0;
+    filteredExpenses.map(expense => (totalCost += expense.price * expense.quantity));
+    filteredExpenses.map(expense => (totalAmt += Number(expense.quantity)));
+
+    function Expense ({id, name, quantity, price}) {
+        return (
+        
+            <div key = {id} className = "expense">
+                
+                <p>-{name} ({quantity}) - ₱{price * quantity}</p>
+                <button className = "remove" onClick = {() => {setExpenses(expenses.filter(exp => exp.id !== id))}}>-</button> 
+                <button className = "edit" onClick = {() => {setModal({show: !modal.show, toEdit: {id, name, quantity, price}})}}>🔧</button>
+                
+            </div>
+        
+        )
+    }
+
+    function addExpense () {
+        if (name.trim() !== "" && price.trim() !== "" && quantity.trim() !== "" && category.trim() !== "") {
+
+            if (Number(price.trim()) && Number(quantity.trim())) {
+                console.log("number");
+            }
+            else {
+                console.log("not a number");
+                return;
+            }
+            
+            console.log(name, price, quantity, category);
+            setExpenses([...expenses, {id: Date.now(), name, price, quantity, category: category}]);
+            setName("");
+            setPrice("");
+            setQuantity("");
+        }
+        else {
+            console.log("Incomplete fields");
+        }
+    }
+    
+
+    return (<>
+    
+    {modal.show && 
+        <div className = "modal" onClick = {(e) => {
+            console.log(e);
+            if (e.target.className !== "popup") {
+                console.log("exit", e);
+                setModal({...modal, show: !modal.show});
+            }
+            else {
+                console.log("clicked on the popup only");
+            }//nov 29 2026 2:08am stop
+        }}>
+            <div class="popup" onClick = {(e) => {e.stopPropagation()}}>
+                <p>{modal.toEdit.id} {modal.toEdit.name}</p>
+                <p>yooo</p>    
+            </div>
+        </div>
+    }
+
+    <div className = "all">
+            
+        <div className="nav">
+            
+            <p>Expense Tracker</p>
+
+            <div className="inputs">
+                <input className = "name" value = {name} placeholder = "name" onChange = {(e) => {setName(e.target.value)}}/>
+                <input className = "num" type = "number" value = {quantity} placeholder = "quantity" onChange = {(e) => {setQuantity(e.target.value)}}/>
+                <input className = "num" type = "number" value = {price} placeholder = "price" onChange = {(e) => {setPrice(e.target.value)}}/>
+                <select onChange = {(e) => {setCategory(e.target.value)}}>
+                    <option value = "">Select category</option>
+                    <option value = "gadget">Gadget</option>
+                    <option value = "iap">IAP</option>    
+                    <option value = "peripheral">Peripheral</option>    
+                    <option value = "food">Food</option>     
+                </select>
+                <button className = "addExpense" onClick = {() => addExpense()}>Add expense</button>
+            </div>
+        
+        </div>
+
+        <div class="hero">
+
+            <p>Total: ${totalCost}, items: {totalAmt}</p>
+            <select onChange = {(e) => {
+                let x = e.target.value;
+                setFilter(x);
+                console.log(filter);
+            }}>
+                <option value = "all">Sort by: All</option>
+                <option value = "gadget">Gadget</option>
+                <option value = "iap">IAP</option>
+                <option value = "peripheral">Peripheral</option>
+                <option value = "food">Food</option>
+            </select>
+
+            <div className = "expenses">
+                {filteredExpenses.map(expense => <Expense id = {expense.id} name = {expense.name} quantity = {expense.quantity} price = {expense.price}/>)}
+            </div>
+
+        </div>
+
+    </div>
+        
+    </>);
+
+    }
+
+    root.render(<App/>);
+
+
+    </script>
+
+</body>
+</html>
