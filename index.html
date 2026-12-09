@@ -24,7 +24,7 @@
 
     function App () {
 
-    const [expenses, setExpenses] = React.useState(JSON.parse(localStorage.getItem("info")));
+    const [expenses, setExpenses] = React.useState(JSON.parse(localStorage.getItem("info")) || []);
 
     React.useEffect(() => {
         localStorage.setItem("info", JSON.stringify(expenses));
@@ -129,9 +129,14 @@
                 <div class="flex">
                     <button onClick = {() => {
 
-                        const editExpenses = expenses.filter(expense => expense.id !== modal.toEdit.id);//done at december 9 2026 6:47 pm this is v5
-
-                        setExpenses(([...editExpenses, {id: modal.toEdit.id, name: editName, quantity: editQuantity, price: editPrice, category: editCategory}]));
+                        try {
+                            const editExpenses = expenses.filter(expense => expense.id !== modal.toEdit.id);//done at december 9 2026 6:47 pm this is v5
+                            setExpenses(([...editExpenses, {id: modal.toEdit.id, name: editName, quantity: editQuantity, price: editPrice, category: editCategory}]));
+                            console.log(123, modal);
+                            setModal({modal, show: !modal.show});//removed spread operator for some reason, set show to false when clicked on edit
+                        } catch (e) {
+                            console.error(e);
+                        };//also added try catch just in case
                     }}>edit</button>
                 </div>
             </div>
