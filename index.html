@@ -9,27 +9,49 @@
 </head>
 <body>
     
-    <div class="root"></div>
+<div class="root"></div>
 
-    <script src="https://unpkg.com/supersimpledev/react.js"></script>
-    <script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
-    <script src="https://unpkg.com/supersimpledev/babel.js"></script>
+<script src="https://unpkg.com/supersimpledev/react.js"></script>
+<script src="https://unpkg.com/supersimpledev/react-dom.js"></script>
+<script src="https://unpkg.com/supersimpledev/babel.js"></script>
 
-    <script type = "text/babel">
+<script type = "text/babel">
 
     let rootHTML = document.querySelector(".root");
 
     let root = ReactDOM.createRoot(rootHTML);
 
 
+
+    
+
     function App () {
+
+function Expense ({id, name, quantity, price, category}) {//continue 1:01 12/13/2026
+        return (
+        
+            <div className = "expense">
+                
+                <p>-{name} ({quantity}) - ₱{price * quantity} ({category})</p>
+                <button className = "remove" onClick = {() => {setExpenses(expenses.filter(exp => exp.id !== id))}}>-</button> 
+                <button className = "edit" onClick = {() => {
+                    setModal({show: !modal.show, toEdit: {id, name, quantity, price, category}});
+                    setEditName(name);
+                    setEditPrice(price);
+                    setEditQuantity(quantity);
+                    setEditCategory(category);
+                }}>🔧</button>
+                
+            </div>
+        
+        )
+    }
 
     const [expenses, setExpenses] = React.useState(JSON.parse(localStorage.getItem("info")) || []);
 
     React.useEffect(() => {
         localStorage.setItem("info", JSON.stringify(expenses));
 
-        return console.log(JSON.parse(localStorage.getItem("info")));
     }, [expenses]);
 
     const [name, setName] = React.useState("");
@@ -60,26 +82,6 @@
     filteredExpenses.map(expense => (totalCost += expense.price * expense.quantity));
     filteredExpenses.map(expense => (totalAmt += Number(expense.quantity)));
 
-    function Expense ({id, name, quantity, price, category}) {
-        return (
-        
-            <div key = {id} className = "expense">
-                
-                <p>-{name} ({quantity}) - ₱{price * quantity} ({category})</p>
-                <button className = "remove" onClick = {() => {setExpenses(expenses.filter(exp => exp.id !== id))}}>-</button> 
-                <button className = "edit" onClick = {() => {
-                    setModal({show: !modal.show, toEdit: {id, name, quantity, price, category}})
-                    setEditName(name)
-                    setEditPrice(price)
-                    setEditQuantity(quantity)
-                    setEditCategory(category)
-                }}>🔧</button>
-                
-            </div>
-        
-        )
-    }
-
     function addExpense () {
         if (name.trim() !== "" && price.trim() !== "" && quantity.trim() !== "" && category.trim() !== "") {
 
@@ -102,7 +104,6 @@
         }
     }
     
-
     return (<>
     
     {modal.show && 
@@ -114,11 +115,11 @@
             //nov 29 2026 2:08am stop, dec 9 2026 12:37 pm continue
         }}
         >
-            <div class="popup">
-                <div class = "flex"><p>name</p><input value = {editName} onChange = {(e) => setEditName(e.target.value)}/></div>
-                <div class = "flex"><p>price</p><input value = {editPrice} onChange = {(e) => setEditPrice(e.target.value)}/></div>
-                <div class = "flex"><p>quantity</p><input value = {editQuantity} onChange = {(e) => setEditQuantity(e.target.value)}/></div>
-                <div class = "flex"><p>category</p><select value = {editCategory} onChange = {(e) => {setEditCategory(e.target.value); console.log(editName, editPrice, editQuantity, editCategory)}}>
+            <div className="popup">
+                <div className = "flex"><p>name</p><input value = {editName} onChange = {(e) => setEditName(e.target.value)}/></div>
+                <div className = "flex"><p>price</p><input value = {editPrice} onChange = {(e) => setEditPrice(e.target.value)}/></div>
+                <div className = "flex"><p>quantity</p><input value = {editQuantity} onChange = {(e) => setEditQuantity(e.target.value)}/></div>
+                <div className = "flex"><p>category</p><select value = {editCategory} onChange = {(e) => {setEditCategory(e.target.value); console.log(editName, editPrice, editQuantity, editCategory)}}>
                     <option value = "">Select category</option>
                     <option value = "gadget">gadget</option>
                     <option value = "iap">iap</option>    
@@ -126,14 +127,24 @@
                     <option value = "food">food</option>     
                 </select>
                 </div>
-                <div class="flex">
+                <div className="flex">
                     <button onClick = {() => {
 
                         try {
-                            const editExpenses = expenses.filter(expense => expense.id !== modal.toEdit.id);//done at december 9 2026 6:47 pm this is v5
-                            setExpenses(([...editExpenses, {id: modal.toEdit.id, name: editName, quantity: editQuantity, price: editPrice, category: editCategory}]));
-                            console.log(123, modal);
-                            setModal({modal, show: !modal.show});//removed spread operator for some reason, set show to false when clicked on edit
+                            // const editExpenses = expenses.filter(expense => expense.id !== modal.toEdit.id);//done at december 9 2026 6:47 pm this is v5
+                            // setExpenses(([...editExpenses, {id: modal.toEdit.id, name: editName, quantity: editQuantity, price: editPrice, category: editCategory}]));
+                            // console.log(123, modal);
+                            // setModal({...modal, show: !modal.show});//removed spread operator for some reason, set show to false when clicked on edit
+                            setModal({...modal, show: !modal.show});
+                            console.log(editName, editPrice, editCategory, editFilter, editQuantity, modal);
+                            setExpenses(expenses.map(expense => {
+                                if (expense.id === modal.toEdit.id) {
+                                    return {name: editName, price: editPrice, quantity: editQuantity, category: editCategory}
+                                }
+                                else {
+                                    return expense
+                                }
+                            }));
                         } catch (e) {
                             console.error(e);
                         };//also added try catch just in case
@@ -165,7 +176,7 @@
         
         </div>
 
-        <div class="hero">
+        <div className="hero">
 
             <p>Total: ${totalCost}, items: {totalAmt}</p>
             <select onChange = {(e) => {
@@ -181,7 +192,7 @@
             </select>
 
             <div className = "expenses">
-                {filteredExpenses.map(expense => <Expense id = {expense.id} name = {expense.name} quantity = {expense.quantity} price = {expense.price} category = {expense.category}/>)}
+                {filteredExpenses.map(expense => <Expense key = {expense.id} id = {expense.id} name = {expense.name} quantity = {expense.quantity} price = {expense.price} category = {expense.category}/>)}
             </div>
 
         </div>
