@@ -142,11 +142,11 @@ function Expense ({id, name, quantity, price, category}) {//continue 1:01 12/13/
                                     return {name: editName, price: editPrice, quantity: editQuantity, category: editCategory}
                                 }
                                 else {
-                                    return expense
+                                    return expense // 
                                 }
                             }));
                         } catch (e) {
-                            console.error(e);
+                            console.error(e, "bruh");
                         };//also added try catch just in case
                     }}>edit</button>
                 </div>
